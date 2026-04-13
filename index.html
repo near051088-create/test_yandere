@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Test Yandere Simulator PRO+</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(135deg,#ff9ad5,#bfa0ff);
+    margin:0;
+    padding:20px;
+}
+.container{
+    max-width:800px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    animation: fadeIn 1s ease;
+}
+h1{
+    text-align:center;
+    color:#ff2e93;
+}
+.question{
+    margin:20px 0;
+    padding:15px;
+    border-radius:12px;
+    background:#fff0f7;
+    transition: transform 0.2s;
+}
+.question:hover{
+    transform: scale(1.02);
+}
+button{
+    display:block;
+    margin:25px auto;
+    padding:12px 30px;
+    background:#ff2e93;
+    color:white;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:16px;
+    transition:0.3s;
+}
+button:hover{
+    background:#ff5cab;
+    transform: scale(1.05);
+}
+.result{
+    text-align:center;
+    font-size:20px;
+    margin-top:20px;
+    animation: fadeIn 1s ease;
+}
+.share{
+    text-align:center;
+    margin-top:20px;
+}
+.share button{
+    margin:5px;
+    background:#25D366;
+}
+.copy{
+    background:#555 !important;
+}
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+<h1>🎌 ¿Qué personaje eres?</h1>
+
+<div id="quiz"></div>
+
+<button onclick="calcular()">Ver resultado</button>
+
+<div id="res" class="result"></div>
+
+<div class="share" id="share" style="display:none;">
+    <button onclick="whatsapp()">Compartir en WhatsApp</button>
+    <button class="copy" onclick="copiar()">Copiar resultado</button>
+</div>
+
+</div>
+
+<script>
+
+const preguntas = [
+"¿Cómo eres normalmente?",
+"¿Qué haces si alguien necesita ayuda?",
+"¿Cómo actúas con tu crush?",
+"¿Qué te define más?",
+"¿Cómo enfrentas problemas?",
+"¿Cómo eres en grupo?",
+"¿Te gusta pelear?",
+"¿Te gusta controlar todo?"
+];
+
+// Sistema de puntos más inteligente
+const opciones = [
+[
+["Amable","A",2],
+["Intenso","B",2],
+["Divertido","C",2],
+["Elegante","D",2],
+["Fuerte","E",2],
+["Misterioso","F",2],
+["Rebelde","G",3]
+],
+[
+["Ayudo siempre","A",3],
+["Depende","B",1],
+["Bromeo","C",2],
+["Analizo","D",2],
+["Protejo","E",3],
+["Observo","F",3],
+["Paso","G",2]
+],
+[
+["Nervioso","A",3],
+["Obsesivo","B",3],
+["Coqueto","C",2],
+["Seguro","D",2],
+["Valiente","E",3],
+["Frío","F",3],
+["Me da igual","G",2]
+],
+[
+["Corazón","A",3],
+["Obsesión","B",3],
+["Alegría","C",2],
+["Orgullo","D",2],
+["Fuerza","E",3],
+["Inteligencia","F",3],
+["Libertad","G",3]
+],
+[
+["Bondad","A",3],
+["Oscuro","B",3],
+["Positivo","C",2],
+["Lógico","D",3],
+["Acción","E",3],
+["Estrategia","F",3],
+["Impulso","G",3]
+],
+[
+["Callado","A",2],
+["Intenso","B",2],
+["Social","C",3],
+["Líder","D",3],
+["Protector","E",3],
+["Oculto","F",3],
+["Caótico","G",3]
+],
+[
+["No","A",1],
+["A veces","B",2],
+["No mucho","C",1],
+["No","D",1],
+["Sí","E",3],
+["No","F",1],
+["Sí","G",3]
+],
+[
+["No","A",1],
+["Sí","B",3],
+["No","C",1],
+["Sí","D",2],
+["No","E",1],
+["Sí","F",3],
+["No","G",1]
+]
+];
+
+const personajes = {
+A:"💙 Senpai: Tímido, atento, inteligente, nervioso, pero con gran corazón y alma de héroe.",
+B:"🔴 Ayano: Intensa, obsesiva y peligrosa por amor.",
+C:"🟡 Osana: Alegre, divertida y sociable.",
+D:"🟣 Kizana: Elegante, orgullosa y confiada.",
+E:"🥋 Budo: Fuerte, valiente y protector.",
+F:"📱 Info-chan: Misteriosa, calculadora y siempre observando.",
+G:"⚫ Ishiki Osumura: Rebelde, impredecible y rompe reglas."
+};
+
+let quiz = document.getElementById("quiz");
+
+preguntas.forEach((p,i)=>{
+    let html = `<div class="question"><p>${i+1}. ${p}</p>`;
+    opciones[i].forEach(op=>{
+        html += `<label>
+        <input type="radio" name="q${i}" value="${op[1]}" data-puntos="${op[2]}">
+        ${op[0]}
+        </label><br>`;
+    });
+    html += "</div>";
+    quiz.innerHTML += html;
+});
+
+function calcular(){
+    let conteo = {A:0,B:0,C:0,D:0,E:0,F:0,G:0};
+    let respuestas = document.querySelectorAll("input:checked");
+
+    respuestas.forEach(r=>{
+        let letra = r.value;
+        let puntos = parseInt(r.dataset.puntos);
+        conteo[letra] += puntos;
+    });
+
+    let ganador = Object.keys(conteo).reduce((a,b)=>conteo[a]>conteo[b]?a:b);
+
+    let resultado = personajes[ganador];
+
+    document.getElementById("res").innerText = resultado;
+    document.getElementById("share").style.display="block";
+
+    window.resultadoFinal = resultado;
+}
+
+// Compartir
+function whatsapp(){
+    let texto = encodeURIComponent("Mi resultado: " + window.resultadoFinal);
+    window.open("https://wa.me/?text=" + texto);
+}
+
+function copiar(){
+    navigator.clipboard.writeText("Mi resultado: " + window.resultadoFinal);
+    alert("Resultado copiado!");
+}
+
+</script>
+
+</body>
+</html>
